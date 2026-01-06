@@ -1,37 +1,89 @@
 import '../styles/studentGrid.css'
+import { useState } from 'react'
 
-let studentList = [
-    { id: 0, name: 'Alice' },
-    { id: 1, name: 'Bob' },
-    { id: 2, name: 'Charlie' },
-    { id: 3, name: 'Quan Deil Dingol' }
-]
+const students = [
+    'Alice',
+    'Bob',
+    'Charlie',
+    'Diana',
+    'Ethan',
+    'Fiona',
+    'George',
+    'Hannah',
+    'Steave',
+    'ivy',
+    'Jack',
+    'Kathy',
+    'Liam',
+    'Mia',
+    'Noah',
+    'Olivia',
+    'Paul',
+    'Quinn',
+    'Rachel',
+    'Sam',
+    'Tina',
+    'Uma',
+    'Vince',
+    'Wendy',
+    'Xander',
+    'Yara',
+    'Zane',
+    'Oliver',
+];
 
-let newStudentList = [
+function shuffle(array) {
+    return [...array].sort(() => Math.random() - 0.5);
+}
 
-]
+function randomiseStudents(students, previousStudentList) {
+    let newStudentList = [];
+    let attempts = 0;
+
+    do {
+        const shuffled = shuffle(students);
+        newStudentList = [];
+
+        for (let i = 0; i < shuffled.length; i += 2) {
+            newStudentList.push([shuffled[i], shuffled[i + 1]]);
+        }
+
+        attempts++;
+    } while (
+        previousStudentList.some(prev =>
+            newStudentList.some(
+                pair =>
+                    prev.includes(pair[0]) && prev.includes(pair[1])
+            )
+        ) && attempts < 100
+    );
+
+    return newStudentList;
+}
 
 export default function StudentGrid() {
+    const [studentList, setStudentList] = useState([])
+    const [previousStudentList, setPreviousStudentList] = useState([])
 
-    const randomiseStudents = () => {
-        for (let i = 0; i < studentList.length; i++) {
-            let randomIndex = Math.floor(Math.random() * studentList.length);
-            newStudentList.push(studentList[randomIndex]);
-            studentList.splice(randomIndex, 1);
-            console.log(newStudentList);
-        }
-    };
+    function newClassroomMap() {
+        const newMap = randomiseStudents(students, previousStudentList);
+        setStudentList(newMap);
+        setPreviousStudentList(newMap);
+    } 
 
 
     return (
         <div className="container">
-            <div className="student-grid">
-                <div className="student-card">{newStudentList[0]?.name || "No student"}</div>
-                <div className="student-card">{newStudentList[1]?.name || "No student"}</div>
-                <div className="student-card">{newStudentList[2]?.name || "No student"}</div>
-                <div className="student-card">{newStudentList[3]?.name || "No student"}</div>
+            <h1>Classroom Map</h1>
+            <div className="classroom-map">
+                {studentList.map((desk, index) => (
+                    <div key={index} className="desk">
+                        <div className="student">{desk[0]}</div>
+                        <div className="student">{desk[1]}</div>
+                    </div>
+                ))}
             </div>
-            <button onClick={randomiseStudents}>Randomise Students</button>
+            <button onClick={newClassroomMap}>make new classroom map</button>
         </div>
     )
 }
