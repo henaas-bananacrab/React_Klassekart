@@ -40,6 +40,10 @@ function pairKey(a, b) {
     return [a, b].sort().join('|');
 }
 
+function maxPossiblePairs(numStudents) {
+    return (numStudents * (numStudents - 1)) / 2;
+}
+
 function randomiseStudents(students, pairHistory) {
     let newStudentList = [];
     let attempts = 0;
@@ -58,7 +62,7 @@ function randomiseStudents(students, pairHistory) {
 
                 if (pairHistory.has(key)) {
                     hasOldPair = true;
-                    console.log('Old pair found:', key);
+                    console.log('Old pair found:');
                     break;
                 }
 
@@ -73,24 +77,32 @@ function randomiseStudents(students, pairHistory) {
 }
 
 export default function StudentGrid() {
-    const [studentList, setStudentList] = useState([])
-    const [pairHistory, setPairHistory] = useState(new Set())
+    const [studentList, setStudentList] = useState([]);
+    const [pairHistory, setPairHistory] = useState(new Set());
 
     function newClassroomMap() {
+        let currentHistory = pairHistory;
+
+        if (pairHistory.size >= maxPossiblePairs(students.length)) {
+            console.log('All possible pairs have been made. Resetting pair history.');
+            currentHistory = new Set();
+            setPairHistory(currentHistory);
+        }
+
         const newMap = randomiseStudents(students, pairHistory);
 
-        const newHistory = new Set(pairHistory);
+        const updatedHistory = new Set(currentHistory);
 
         newMap.forEach(([a, b]) => {
             const key = pairKey(a, b);
             console.log('Adding pair:', key);
-            newHistory.add(key);
+            updatedHistory.add(key);
         });
 
-        console.log('Pair history size:', newHistory.size);
+        console.log('Pair history size:', updatedHistory.size);
 
         setStudentList(newMap);
-        setPairHistory(newHistory);
+        setPairHistory(updatedHistory);
     } 
 
 
