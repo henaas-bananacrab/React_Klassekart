@@ -36,39 +36,61 @@ function shuffle(array) {
     return [...array].sort(() => Math.random() - 0.5);
 }
 
-function randomiseStudents(students, previousStudentList) {
+function pairKey(a, b) {
+    return [a, b].sort().join('|');
+}
+
+function randomiseStudents(students, pairHistory) {
     let newStudentList = [];
     let attempts = 0;
+    let hasOldPair = false;
 
     do {
         const shuffled = shuffle(students);
         newStudentList = [];
+        hasOldPair = false;
 
         for (let i = 0; i < shuffled.length; i += 2) {
-            newStudentList.push([shuffled[i], shuffled[i + 1]]);
+            if (shuffled[i + 1]) {
+                const a = shuffled[i];
+                const b = shuffled[i + 1];
+                const key = pairKey(a, b);
+
+                if (pairHistory.has(key)) {
+                    hasOldPair = true;
+                    console.log('Old pair found:', key);
+                    break;
+                }
+
+                newStudentList.push([a, b]);
+            }
         }
 
         attempts++;
-    } while (
-        previousStudentList.some(prev =>
-            newStudentList.some(
-                pair =>
-                    prev.includes(pair[0]) && prev.includes(pair[1])
-            )
-        ) && attempts < 100
-    );
+    } while (hasOldPair && attempts < 200);
 
     return newStudentList;
 }
 
 export default function StudentGrid() {
     const [studentList, setStudentList] = useState([])
-    const [previousStudentList, setPreviousStudentList] = useState([])
+    const [pairHistory, setPairHistory] = useState(new Set())
 
     function newClassroomMap() {
-        const newMap = randomiseStudents(students, previousStudentList);
+        const newMap = randomiseStudents(students, pairHistory);
+
+        const newHistory = new Set(pairHistory);
+
+        newMap.forEach(([a, b]) => {
+            const key = pairKey(a, b);
+            console.log('Adding pair:', key);
+            newHistory.add(key);
+        });
+
+        console.log('Pair history size:', newHistory.size);
+
         setStudentList(newMap);
-        setPreviousStudentList(newMap);
+        setPairHistory(newHistory);
     } 
 
 
